@@ -1,2 +1,33 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>鴻聖水電｜電子卡分享</title><style>body{background:#091a30;color:#e8ca91;font:16px system-ui;text-align:center;margin:24px}main{max-width:420px;margin:auto}img{width:100%;border-radius:12px}input,button{box-sizing:border-box;width:100%;padding:14px;margin:8px 0;border-radius:8px;font:inherit}button{background:#d6b475;color:#102038;border:0;font-weight:bold}button:disabled{opacity:.5}p{line-height:1.6}</style><main><h2>鴻聖水電｜尾牙電子卡分享</h2><img src="cover.jpg" alt="藍金信封"><label>LIFF ID（首次設定）<input id="lid" placeholder="輸入 LIFF ID"></label><button id="init">連接 LINE</button><button id="send" disabled>選擇 LINE 好友或群組分享</button><p id="status" role="status">請先設定 LIFF ID。</p><p>僅供發送者操作，賓客不需登入。</p></main><script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script><script>
-const base='https://hs038.github.io/houngsheng-party-2026/';const lid=document.getElementById('lid'),statusEl=document.getElementById('status'),send=document.getElementById('send'),init=document.getElementById('init');lid.value=localStorage.getItem('hsLiffId')||'';async function connect(){try{const id=lid.value.trim();if(!id)throw Error('請輸入 LIFF ID');localStorage.setItem('hsLiffId',id);await liff.init({liffId:id});if(!liff.isLoggedIn()){liff.login();return;}if(!liff.isApiAvailable('shareTargetPicker'))throw Error('分享功能未啟用或此環境不支援');send.disabled=false;statusEl.textContent='已連接 LINE，可以選擇分享對象。';}catch(e){statusEl.textContent=e.message;}}init.onclick=connect;send.onclick=async()=>{send.disabled=true;try{const r=await liff.shareTargetPicker([{type:'flex',altText:'鴻聖水電｜2026 尾牙感恩盛宴',contents:{type:'bubble',hero:{type:'image',url:base+'cover.jpg',size:'full',aspectRatio:'9:16',aspectMode:'fit',backgroundColor:'#091a30',action:{type:'uri',label:'開啟電子卡',uri:base}}}}],{isMultiple:true});statusEl.textContent=r?'已送出分享訊息。':'已關閉分享選單。';}catch(e){statusEl.textContent=e.message;}finally{send.disabled=false;}};if(lid.value)connect();</script></html>
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>鴻聖水電｜電子卡分享</title>
+<style>*{box-sizing:border-box}body{margin:0;padding:24px 18px;background:#091a30;color:#e8ca91;font:16px system-ui;text-align:center}main{max-width:420px;margin:auto}h1{font-size:20px;margin:0 0 18px}img{display:block;width:min(68%,250px);height:auto;margin:0 auto 20px;border-radius:8px}button,a{display:block;width:100%;padding:14px;margin:10px 0;border-radius:24px;font:inherit;font-weight:700;text-decoration:none}button{background:#06c755;color:white;border:0;cursor:pointer}button:disabled{opacity:.55}a{border:1px solid #d6b475;color:#e8ca91}p{font-size:14px;line-height:1.6;min-height:1.6em}button[hidden]{display:none}</style></head>
+<body><main><h1>鴻聖水電｜尾牙電子卡分享</h1><img src="cover.jpg" alt="鴻聖水電電子卡藍金信封">
+<button id="send" disabled>選擇 LINE 好友或群組分享</button><button id="retry" hidden>重新連接 LINE</button><p id="status" role="status" aria-live="polite">正在連接 LINE…</p><a href="https://hs038.github.io/houngsheng-party-2026/">返回電子卡</a></main>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script><script>
+const base='https://hs038.github.io/houngsheng-party-2026/';
+const statusEl=document.getElementById('status'),send=document.getElementById('send'),retry=document.getElementById('retry');
+let ready=false,connecting=false;
+async function connect(){
+ if(connecting)return;connecting=true;send.disabled=true;retry.hidden=true;statusEl.textContent='正在連接 LINE…';
+ try{
+  if(!window.liff)throw Error('LINE 服務暫時無法載入');
+  await liff.init({liffId:'2013369464-DuCqpvVl'});
+  ready=liff.isLoggedIn();
+  if(!ready){send.textContent='登入 LINE 後分享';send.disabled=false;statusEl.textContent='請先登入 LINE，再選擇分享對象。';return;}
+  if(!liff.isApiAvailable('shareTargetPicker'))throw Error('目前環境不支援分享，請使用手機 LINE 開啟。');
+  send.textContent='選擇 LINE 好友或群組分享';send.disabled=false;statusEl.textContent='分享後，好友可點選藍金封面開啟電子卡。';
+ }catch(e){ready=false;statusEl.textContent='無法連接 LINE：'+(e.message||'請稍後再試');retry.hidden=false;}
+ finally{connecting=false;}
+}
+retry.onclick=connect;
+send.onclick=async()=>{
+ send.disabled=true;
+ try{
+  if(!ready){liff.login();return;}
+  const result=await liff.shareTargetPicker([{type:'flex',altText:'鴻聖水電｜2026 尾牙感恩盛宴',contents:{type:'bubble',hero:{type:'image',url:base+'cover.jpg',size:'full',aspectRatio:'9:16',aspectMode:'fit',backgroundColor:'#091a30',action:{type:'uri',label:'開啟電子卡',uri:base}}}}],{isMultiple:true});
+  statusEl.textContent=result?'分享成功！':'已關閉分享選單。';
+ }catch(e){statusEl.textContent='分享未完成：'+(e.message||'請稍後再試');}
+ finally{send.disabled=false;}
+};
+connect();
+</script></body></html>
